@@ -1,0 +1,32 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Django",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/manage.py",
+            "args": [
+                "runserver"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "DJANGO_SETTINGS_MODULE": "smart_expense_tracker.settings"
+            },
+            "presentation": {
+                "hidden": false,
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "showTrace": true
+            },
+            "problemMatcher": [
+                "$python"
+            ],
+            "internalConsoleOptions": "openOnSessionStart"
+        }
+    ]
+}

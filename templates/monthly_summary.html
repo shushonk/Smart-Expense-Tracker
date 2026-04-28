@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Monthly Summary - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-chart-bar text-primary"></i> Monthly Summary
+        </h1>
+        <p class="text-muted">Track your monthly expenses and budget performance</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt"></i> Monthly Expense History
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if month_data %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Total Expenses</th>
+                                    <th>Transactions</th>
+                                    <th>Budget Limit</th>
+                                    <th>Remaining</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for month in month_data %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ month.month_display }}</strong>
+                                    </td>
+                                    <td class="amount negative">₹{{ month.total|floatformat:2 }}</td>
+                                    <td>{{ month.count }}</td>
+                                    <td>
+                                        {% if month.budget %}
+                                            ₹{{ month.budget.monthly_limit|floatformat:2 }}
+                                        {% else %}
+                                            <span class="text-muted">Not Set</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if month.remaining is not None %}
+                                            {% if month.exceeded %}
+                                                <span class="amount negative">₹{{ month.remaining|floatformat:2 }}</span>
+                                            {% else %}
+                                                <span class="amount positive">₹{{ month.remaining|floatformat:2 }}</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if month.exceeded %}
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-triangle"></i> Exceeded
+                                            </span>
+                                        {% elif month.remaining is not None %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle"></i> Within Budget
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-info-circle"></i> No Budget
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Summary Statistics -->
+                    <div class="row mt-4 pt-3 border-top">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h5>Total Months</h5>
+                                <h3>{{ month_data|length }}</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h5>Total Spent</h5>
+                                <h3 class="amount negative">
+                                    ₹{{ total_spent|floatformat:2 }}
+                                </h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h5>Average Monthly</h5>
+                                <h3>
+                                    ₹{{ average_monthly|floatformat:2 }}
+                                </h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <h5>Budget Hit Rate</h5>
+                                <h3>
+                                    {{ success_rate|floatformat:0 }}%
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No expense data available</h5>
+                        <p class="text-muted">Start adding expenses to see your monthly summaries.</p>
+                        <a href="{% url 'add_expense' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Your First Expense
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="text-center">
+            <a href="{% url 'add_expense' %}" class="btn btn-primary me-2">
+                <i class="fas fa-plus"></i> Add Expense
+            </a>
+            <a href="{% url 'set_budget' %}" class="btn btn-outline-primary me-2">
+                <i class="fas fa-piggy-bank"></i> Set Budget
+            </a>
+            <a href="{% url 'export_csv' %}" class="btn btn-outline-success me-2">
+                <i class="fas fa-download"></i> Export Data
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

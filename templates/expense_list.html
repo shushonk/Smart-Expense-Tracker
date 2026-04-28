@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block title %}Expenses - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-list text-primary"></i> All Expenses
+        </h1>
+        <p class="text-muted">Manage and track your expenses</p>
+    </div>
+</div>
+
+<!-- Search and Filters -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter"></i> Search & Filter
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label">Search</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   value="{{ search_query }}" placeholder="Search expenses...">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            {% for category_value, category_label in categories %}
+                                <option value="{{ category_value }}" {% if category_filter == category_value %}selected{% endif %}>
+                                    {{ category_label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label for="month" class="form-label">Month</label>
+                        <input type="month" class="form-control" id="month" name="month" 
+                               value="{{ month_filter }}" onchange="this.form.submit()">
+                    </div>
+                    
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            {% if search_query or category_filter or month_filter %}
+                                <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary w-100">
+                                    <i class="fas fa-times"></i> Clear
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="fas fa-calculator"></i> Total Amount
+                </h5>
+                <h2>₹{{ total_amount|floatformat:2 }}</h2>
+                <small>{{ expenses.count }} expense(s)</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Button -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <a href="{% url 'add_expense' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Expense
+                </a>
+            </div>
+            <div>
+                <a href="{% url 'export_csv' %}" class="btn btn-outline-success">
+                    <i class="fas fa-download"></i> Export to CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Expenses Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-receipt"></i> 
+                    {% if search_query %}
+                        Search Results for "{{ search_query }}"
+                    {% elif category_filter %}
+                        {{ category_filter }} Expenses
+                    {% elif month_filter %}
+                        {{ month_filter|date:"F Y" }} Expenses
+                    {% else %}
+                        All Expenses
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if expenses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title & Description</th>
+                                    <th>Category</th>
+                                    <th>Tag</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for expense in expenses %}
+                                <tr>
+                                    <td>
+                                        <div>
+                                            <strong>{{ expense.title }}</strong>
+                                            {% if expense.description %}
+                                                <br><small class="text-muted">{{ expense.description|truncatewords:10 }}</small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="category-badge 
+                                            {% if expense.category == 'Food' %}bg-success
+                                            {% elif expense.category == 'Travel' %}bg-info
+                                            {% elif expense.category == 'Shopping' %}bg-danger
+                                            {% elif expense.category == 'Education' %}bg-warning
+                                            {% elif expense.category == 'Health' %}bg-primary
+                                            {% elif expense.category == 'Bills' %}bg-secondary
+                                            {% elif expense.category == 'Entertainment' %}bg-dark
+                                            {% else %}bg-light text-dark{% endif %}">
+                                            {{ expense.category }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if expense.tag %}
+                                            <span class="badge bg-light text-dark">
+                                                <i class="fas fa-tag"></i> {{ expense.tag }}
+                                            </span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="amount negative">₹{{ expense.amount|floatformat:2 }}</td>
+                                    <td>{{ expense.date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'edit_expense' expense.pk %}" class="btn btn-outline-primary" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'delete_expense' expense.pk %}" class="btn btn-outline-danger" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Summary -->
+                    <div class="row mt-3 pt-3 border-top">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-0">
+                                <strong>{{ expenses.count }}</strong> expense(s) found
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <h5 class="mb-0">Total: <span class="amount negative">₹{{ total_amount|floatformat:2 }}</span></h5>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No expenses found</h5>
+                        <p class="text-muted">
+                            {% if search_query %}
+                                Try adjusting your search terms or clear the filters.
+                            {% elif category_filter %}
+                                No {{ category_filter }} expenses found.
+                            {% elif month_filter %}
+                                No expenses found for {{ month_filter|date:"F Y" }}.
+                            {% else %}
+                                Start tracking your expenses by adding your first expense.
+                            {% endif %}
+                        </p>
+                        <div>
+                            <a href="{% url 'add_expense' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Expense
+                            </a>
+                            {% if search_query or category_filter or month_filter %}
+                                <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary ms-2">
+                                    <i class="fas fa-times"></i> Clear Filters
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-focus search field
+    const searchInput = document.getElementById('search');
+    if (searchInput && !searchInput.value) {
+        searchInput.focus();
+    }
+    
+    // Set current month as default if no month filter is selected
+    const monthInput = document.getElementById('month');
+    if (monthInput && !monthInput.value) {
+        const now = new Date();
+        const currentMonth = now.toISOString().slice(0, 7);
+        monthInput.value = currentMonth;
+    }
+});
+</script>
+{% endblock %}

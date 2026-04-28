@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Expense - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-edit text-primary"></i> Edit Expense
+        </h1>
+        <p class="text-muted">Update expense details</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-receipt"></i> Update Expense Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.title.id_for_label }}" class="form-label">
+                                    <i class="fas fa-heading"></i> Title <span class="text-danger">*</span>
+                                </label>
+                                {{ form.title }}
+                                {% if form.title.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.title.errors %}
+                                            <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label">
+                                    <i class="fas fa-rupee-sign"></i> Amount <span class="text-danger">*</span>
+                                </label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.amount.errors %}
+                                            <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <i class="fas fa-tag"></i> Category <span class="text-danger">*</span>
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.category.errors %}
+                                            <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.date.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar"></i> Date <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date }}
+                                {% if form.date.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.date.errors %}
+                                            <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.tag.id_for_label }}" class="form-label">
+                            <i class="fas fa-hashtag"></i> Tag
+                        </label>
+                        {{ form.tag }}
+                        <small class="form-text text-muted">Optional: Add a tag like #college, #food, #travel</small>
+                        {% if form.tag.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.tag.errors %}
+                                    <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            <i class="fas fa-align-left"></i> Description
+                        </label>
+                        {{ form.description }}
+                        <small class="form-text text-muted">Optional: Add more details about this expense</small>
+                        {% if form.description.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.description.errors %}
+                                    <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Update Expense
+                        </button>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <a href="{% url 'delete_expense' expense.pk %}" class="btn btn-outline-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Current Details -->
+        <div class="card mb-4">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Current Details
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <td><strong>Title:</strong></td>
+                        <td>{{ expense.title }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Amount:</strong></td>
+                        <td class="amount negative">₹{{ expense.amount|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Category:</strong></td>
+                        <td>
+                            <span class="category-badge 
+                                {% if expense.category == 'Food' %}bg-success
+                                {% elif expense.category == 'Travel' %}bg-info
+                                {% elif expense.category == 'Shopping' %}bg-danger
+                                {% elif expense.category == 'Education' %}bg-warning
+                                {% elif expense.category == 'Health' %}bg-primary
+                                {% elif expense.category == 'Bills' %}bg-secondary
+                                {% elif expense.category == 'Entertainment' %}bg-dark
+                                {% else %}bg-light text-dark{% endif %}">
+                                {{ expense.category }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><strong>Date:</strong></td>
+                        <td>{{ expense.date|date:"M d, Y" }}</td>
+                    </tr>
+                    {% if expense.tag %}
+                    <tr>
+                        <td><strong>Tag:</strong></td>
+                        <td><span class="badge bg-light text-dark">{{ expense.tag }}</span></td>
+                    </tr>
+                    {% endif %}
+                    {% if expense.description %}
+                    <tr>
+                        <td><strong>Description:</strong></td>
+                        <td>{{ expense.description|truncatewords:10 }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td><strong>Added:</strong></td>
+                        <td>{{ expense.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'add_expense' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-plus"></i> Add New Expense
+                    </a>
+                    <a href="{% url 'expense_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list"></i> View All Expenses
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-info">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Focus on title field and select text
+    const titleInput = document.getElementById('{{ form.title.id_for_label }}');
+    if (titleInput) {
+        titleInput.focus();
+        titleInput.select();
+    }
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const amount = document.getElementById('{{ form.amount.id_for_label }}').value;
+        const title = document.getElementById('{{ form.title.id_for_label }}').value;
+        
+        if (!title.trim()) {
+            e.preventDefault();
+            alert('Please enter an expense title');
+            return;
+        }
+        
+        if (!amount || amount <= 0) {
+            e.preventDefault();
+            alert('Please enter a valid amount');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}

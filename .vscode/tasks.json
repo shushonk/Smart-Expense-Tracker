@@ -1,0 +1,56 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run Django Server",
+            "type": "shell",
+            "command": "python manage.py runserver",
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": true,
+                "focus": false,
+                "panel": "shared",
+                "showReuseMessage": true,
+                "clear": false
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run Migrations",
+            "type": "shell",
+            "command": "python manage.py makemigrations && python manage.py migrate",
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": true,
+                "focus": false,
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Create Superuser",
+            "type": "shell",
+            "command": "python manage.py createsuperuser",
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": true,
+                "focus": false,
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Add Sample Data",
+            "type": "shell",
+            "command": "python setup.py",
+            "group": "build",
+            "presentation": {
+                "echo": true,
+                "reveal": true,
+                "focus": false,
+                "panel": "shared"
+            }
+        }
+    ]
+}

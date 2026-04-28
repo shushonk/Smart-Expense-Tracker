@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Expense - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-trash text-danger"></i> Delete Expense
+        </h1>
+        <p class="text-muted">Confirm expense deletion</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> Confirm Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <strong>Warning:</strong> You are about to delete this expense. This action cannot be undone.
+                </div>
+
+                <h5>Expense Details:</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <tr>
+                            <td><strong>Title:</strong></td>
+                            <td>{{ expense.title }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Amount:</strong></td>
+                            <td class="amount negative">₹{{ expense.amount|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Category:</strong></td>
+                            <td>
+                                <span class="category-badge 
+                                    {% if expense.category == 'Food' %}bg-success
+                                    {% elif expense.category == 'Travel' %}bg-info
+                                    {% elif expense.category == 'Shopping' %}bg-danger
+                                    {% elif expense.category == 'Education' %}bg-warning
+                                    {% elif expense.category == 'Health' %}bg-primary
+                                    {% elif expense.category == 'Bills' %}bg-secondary
+                                    {% elif expense.category == 'Entertainment' %}bg-dark
+                                    {% else %}bg-light text-dark{% endif %}">
+                                    {{ expense.category }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Date:</strong></td>
+                            <td>{{ expense.date|date:"M d, Y" }}</td>
+                        </tr>
+                        {% if expense.tag %}
+                        <tr>
+                            <td><strong>Tag:</strong></td>
+                            <td><span class="badge bg-light text-dark">{{ expense.tag }}</span></td>
+                        </tr>
+                        {% endif %}
+                        {% if expense.description %}
+                        <tr>
+                            <td><strong>Description:</strong></td>
+                            <td>{{ expense.description }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <td><strong>Added:</strong></td>
+                            <td>{{ expense.created_at|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete Expense
+                        </button>
+                        <a href="{% url 'edit_expense' expense.pk %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Go Back to Edit
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-list"></i> View All Expenses
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Alternative Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Instead of deleting, consider:</p>
+                <div class="d-grid">
+                    <a href="{% url 'edit_expense' expense.pk %}" class="btn btn-outline-primary mb-2">
+                        <i class="fas fa-edit"></i> Edit the expense
+                    </a>
+                    <small class="text-muted">You can update the amount, category, or description instead of deleting the entire record.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line"></i> Impact
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Deleting this expense will:</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-minus text-danger me-2"></i>
+                        Remove ₹{{ expense.amount|floatformat:2 }} from total expenses
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-minus text-danger me-2"></i>
+                        Reduce transaction count by 1
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-minus text-danger me-2"></i>
+                        Affect category statistics
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

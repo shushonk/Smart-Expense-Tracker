@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-tachometer-alt text-primary"></i> Dashboard
+        </h1>
+        <p class="text-muted">Your personal finance overview at a glance</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 mb-2">Total Expenses</h6>
+                    <h3 class="mb-0">₹{{ total_expenses|floatformat:2 }}</h3>
+                    <small>{{ expense_count }} transactions</small>
+                </div>
+                <div class="fs-1 text-white-50">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 mb-2">Monthly Total</h6>
+                    <h3 class="mb-0">₹{{ monthly_total|floatformat:2 }}</h3>
+                    <small>This month</small>
+                </div>
+                <div class="fs-1 text-white-50">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card warning">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 mb-2">Weekly Total</h6>
+                    <h3 class="mb-0">₹{{ weekly_total|floatformat:2 }}</h3>
+                    <small>Last 7 days</small>
+                </div>
+                <div class="fs-1 text-white-50">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="stat-card info {% if budget_status == 'exceeded' %}danger{% elif budget_status == 'warning' %}warning{% else %}success{% endif %}">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 mb-2">Budget Status</h6>
+                    <h3 class="mb-0">
+                        {% if current_budget %}
+                            ₹{{ remaining_budget|floatformat:2 }}
+                        {% else %}
+                            Not Set
+                        {% endif %}
+                    </h3>
+                    <small>
+                        {% if budget_status == 'exceeded' %}
+                            <i class="fas fa-exclamation-triangle"></i> Exceeded
+                        {% elif budget_status == 'warning' %}
+                            <i class="fas fa-exclamation-circle"></i> Warning
+                        {% elif budget_status == 'good' %}
+                            <i class="fas fa-check-circle"></i> Good
+                        {% else %}
+                            <i class="fas fa-info-circle"></i> No Budget
+                        {% endif %}
+                    </small>
+                </div>
+                <div class="fs-1 text-white-50">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insights Section -->
+{% if insights %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h4 class="mb-3">
+            <i class="fas fa-lightbulb text-warning"></i> Smart Insights
+        </h4>
+        {% for insight in insights %}
+            <div class="insight-card">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        {% if insight.type == 'success' %}
+                            <i class="fas fa-check-circle text-success fs-4"></i>
+                        {% elif insight.type == 'warning' %}
+                            <i class="fas fa-exclamation-triangle text-warning fs-4"></i>
+                        {% elif insight.type == 'info' %}
+                            <i class="fas fa-info-circle text-info fs-4"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1">
+                        <p class="mb-0">{{ insight.message|safe }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Charts and Recent Expenses -->
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie"></i> Category Breakdown
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if pie_chart_data %}
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No data available</h5>
+                        <p class="text-muted">Start adding expenses to see your spending breakdown.</p>
+                        <a href="{% url 'add_expense' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Your First Expense
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-trophy"></i> Top Category
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if highest_category %}
+                    <div class="text-center">
+                        <div class="mb-3">
+                            <span class="category-badge bg-primary">
+                                {{ highest_category.category }}
+                            </span>
+                        </div>
+                        <h3 class="amount negative">₹{{ highest_category.total|floatformat:2 }}</h3>
+                        <p class="text-muted">{{ highest_category.count }} transactions</p>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-trophy fa-2x text-muted mb-2"></i>
+                        <p class="text-muted">No expenses yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Expenses -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center bg-gradient text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock"></i> Recent Expenses
+                </h5>
+                <a href="{% url 'expense_list' %}" class="btn btn-light btn-sm">
+                    View All
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_expenses %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for expense in recent_expenses %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ expense.title }}</strong>
+                                        {% if expense.tag %}
+                                            <br><small class="text-muted">{{ expense.tag }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="category-badge 
+                                            {% if expense.category == 'Food' %}bg-success
+                                            {% elif expense.category == 'Travel' %}bg-info
+                                            {% elif expense.category == 'Shopping' %}bg-danger
+                                            {% elif expense.category == 'Education' %}bg-warning
+                                            {% elif expense.category == 'Health' %}bg-primary
+                                            {% elif expense.category == 'Bills' %}bg-secondary
+                                            {% elif expense.category == 'Entertainment' %}bg-dark
+                                            {% else %}bg-light text-dark{% endif %}">
+                                            {{ expense.category }}
+                                        </span>
+                                    </td>
+                                    <td class="amount negative">₹{{ expense.amount|floatformat:2 }}</td>
+                                    <td>{{ expense.date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'edit_expense' expense.pk %}" class="btn btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="{% url 'delete_expense' expense.pk %}" class="btn btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No expenses yet</h5>
+                        <p class="text-muted">Start tracking your expenses by adding your first expense.</p>
+                        <a href="{% url 'add_expense' %}" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Your First Expense
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="text-center">
+            <a href="{% url 'add_expense' %}" class="btn btn-lg btn-primary me-2">
+                <i class="fas fa-plus"></i> Add Expense
+            </a>
+            <a href="{% url 'set_budget' %}" class="btn btn-lg btn-outline-primary me-2">
+                <i class="fas fa-piggy-bank"></i> Set Budget
+            </a>
+            <a href="{% url 'monthly_summary' %}" class="btn btn-lg btn-outline-primary">
+                <i class="fas fa-chart-bar"></i> View Summary
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if pie_chart_data %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('categoryChart').getContext('2d');
+        const data = {{ pie_chart_data|safe }};
+        
+        new Chart(ctx, {
+            type: 'pie',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = '$' + context.parsed.toFixed(2);
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                return label + ': ' + value + ' (' + percentage + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}

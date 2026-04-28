@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Set Budget - Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="display-5 fw-bold">
+            <i class="fas fa-piggy-bank text-primary"></i> Set Monthly Budget
+        </h1>
+        <p class="text-muted">Manage your monthly spending limit</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-calculator"></i> Budget Configuration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.month.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar"></i> Month <span class="text-danger">*</span>
+                                </label>
+                                {{ form.month }}
+                                <small class="form-text text-muted">Format: YYYY-MM (e.g., 2024-01)</small>
+                                {% if form.month.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.month.errors %}
+                                            <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.monthly_limit.id_for_label }}" class="form-label">
+                                    <i class="fas fa-rupee-sign"></i> Monthly Limit <span class="text-danger">*</span>
+                                </label>
+                                {{ form.monthly_limit }}
+                                <small class="form-text text-muted">Enter your monthly budget limit</small>
+                                {% if form.monthly_limit.errors %}
+                                    <div class="text-danger mt-1">
+                                        {% for error in form.monthly_limit.errors %}
+                                            <small><i class="fas fa-exclamation-circle"></i> {{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> {% if budget %}Update Budget{% else %}Set Budget{% endif %}
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        {% if budget %}
+        <!-- Current Budget Status -->
+        <div class="card mb-4">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie"></i> Current Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h4>{{ budget.month|date:"F Y" }}</h4>
+                    <div class="progress mb-3" style="height: 25px;">
+                        <div class="progress-bar 
+                            {% if percentage > 100 %}bg-danger
+                            {% elif percentage > 80 %}bg-warning
+                            {% else %}bg-success{% endif %}" 
+                            role="progressbar" 
+                            style="width: {{ percentage|floatformat:0 }}%">
+                            {{ percentage|floatformat:0 }}%
+                        </div>
+                    </div>
+                </div>
+                
+                <table class="table table-sm">
+                    <tr>
+                        <td><strong>Budget Limit:</strong></td>
+                        <td>₹{{ budget.monthly_limit|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Spent:</strong></td>
+                        <td class="amount negative">₹{{ budget.total_expenses|floatformat:2 }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Remaining:</strong></td>
+                        <td class="{% if budget.remaining_budget < 0 %}amount negative{% else %}amount positive{% endif %}">
+                            ₹{{ budget.remaining_budget|floatformat:2 }}
+                        </td>
+                    </tr>
+                </table>
+                
+                {% if budget.is_exceeded %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Budget exceeded!
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Budget Tips -->
+        <div class="card">
+            <div class="card-header bg-gradient text-white" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb"></i> Budget Tips
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Be realistic</strong> - Set achievable budget limits
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Track regularly</strong> - Monitor your spending daily
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Adjust as needed</strong> - Update budgets based on actual spending
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        <strong>Save first</strong> - Allocate savings before spending
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Focus on month field if no budget exists
+    {% if not budget %}
+        const monthInput = document.getElementById('{{ form.month.id_for_label }}');
+        if (monthInput) {
+            monthInput.focus();
+        }
+    {% endif %}
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const month = document.getElementById('{{ form.month.id_for_label }}').value;
+        const limit = document.getElementById('{{ form.monthly_limit.id_for_label }}').value;
+        
+        if (!month.trim()) {
+            e.preventDefault();
+            alert('Please enter a month in YYYY-MM format');
+            return;
+        }
+        
+        if (!limit || limit <= 0) {
+            e.preventDefault();
+            alert('Please enter a valid budget limit');
+            return;
+        }
+        
+        // Validate month format
+        const monthRegex = /^\d{4}-\d{2}$/;
+        if (!monthRegex.test(month)) {
+            e.preventDefault();
+            alert('Please enter month in YYYY-MM format (e.g., 2024-01)');
+            return;
+        }
+    });
+});
+</script>
+{% endblock %}
