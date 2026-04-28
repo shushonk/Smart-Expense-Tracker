@@ -294,14 +294,7 @@ This project demonstrates:
 - Portfolio projects
 - Personal finance management
 
-## 👥 Team Collaboration
 
-This project was built by a team of 4 AI agents:
-
-1. **Agent 1**: Project Planning & System Design
-2. **Agent 2**: Django Backend Development
-3. **Agent 3**: Frontend Development & UI/UX
-4. **Agent 4**: Integration, Testing & Project Organization
 
 ## 📞 Support
 
