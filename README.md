@@ -264,3 +264,53 @@ For issues or questions:
 ---
 
 **Happy Expense Tracking! 💰📊**
+
+## 🤝 Contributing
+
+This project is designed as a learning example for Django development. Feel free to:
+- Study the code structure
+- Modify features
+- Add new functionality
+- Improve the UI/UX
+
+## 📚 Learning Objectives
+
+This project demonstrates:
+- Django models, views, and templates
+- Form handling and validation
+- Database relationships and queries
+- User authentication basics
+- Static file management
+- Responsive web design
+- JavaScript integration
+- Chart.js implementation
+- Modern CSS techniques
+
+## 🎓 Perfect For
+
+- College projects and presentations
+- Django learning and practice
+- Full-stack development examples
+- Portfolio projects
+- Personal finance management
+
+## 👥 Team Collaboration
+
+This project was built by a team of 4 AI agents:
+
+1. **Agent 1**: Project Planning & System Design
+2. **Agent 2**: Django Backend Development
+3. **Agent 3**: Frontend Development & UI/UX
+4. **Agent 4**: Integration, Testing & Project Organization
+
+## 📞 Support
+
+For issues or questions:
+1. Check the Django documentation
+2. Review the code comments
+3. Test with different data inputs
+4. Verify browser compatibility
+
+---
+
+**Happy Expense Tracking! 💰📊**
